@@ -86,11 +86,22 @@ function Localizer(language, dict) {
 }
 
 Localizer.prototype.translate = function (string) {
-    var phrase = this.contextualize(string);
-    return Object.prototype.hasOwnProperty.call(
-        this.dict[this.language],
-        phrase
-    ) ? this.dict[this.language][phrase] || phrase : phrase;
+    var phrase = this.contextualize(string),
+        lang = this.language,
+        dict = this.dict;
+    function has(l, p) {
+        return !!(dict[l] && Object.prototype.hasOwnProperty.call(dict[l], p));
+    }
+    if (has(lang, phrase)) {
+        return dict[lang][phrase] || phrase;
+    }
+    if (lang === 'zh_CN' && has('zh_TW', phrase)) {
+        return dict['zh_TW'][phrase] || phrase;
+    }
+    if (has('en', phrase)) {
+        return dict['en'][phrase] || phrase;
+    }
+    return phrase;
 };
 
 Localizer.prototype.languages = function () {
